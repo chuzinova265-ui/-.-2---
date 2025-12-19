@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина "Как Русь начиналась?"</title>
+    <style>
+        /* Сброс и базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Контейнер викторины */
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 25px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Заголовок */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #4a6fa5;
+        }
+        
+        .quiz-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quiz-subtitle {
+            color: #4a6fa5;
+            font-size: 1.1rem;
+            font-weight: normal;
+        }
+        
+        /* Счетчик вопросов */
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .question-counter {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        /* Контейнер вопроса */
+        .question-container {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            line-height: 1.4;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        /* Таймер в виде ползунка */
+        .timer-container {
+            margin: 15px 0;
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .timer-slider {
+            height: 100%;
+            width: 100%;
+            background-color: #28a745;
+            border-radius: 5px;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+        
+        .timer-slider::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 4px;
+            background-color: #155724;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .timer-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+            z-index: 2;
+            text-shadow: 0 0 3px white;
+        }
+        
+        .timer-slider.warning {
+            background-color: #ffc107;
+        }
+        
+        .timer-slider.danger {
+            background-color: #dc3545;
+        }
+        
+        /* Контейнер вариантов ответов */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .option.selected {
+            border-width: 3px;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            text-align: center;
+            background-color: #4a6fa5;
+            color: white;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+        
+        /* Пояснение */
+        .explanation {
+            padding: 16px;
+            background-color: #fff3cd;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .explanation.show {
+            display: block;
+        }
+        
+        .explanation-title {
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+        
+        .explanation-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #721c24;
+            line-height: 1.4;
+        }
+        
+        /* Кнопки */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-next {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background-color: #3a5a80;
+        }
+        
+        .btn-next:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-restart {
+            background-color: #28a745;
+            color: white;
+            margin-top: 15px;
+        }
+        
+        .btn-restart:hover {
+            background-color: #218838;
+        }
+        
+        /* Результат */
+        .result-container {
+            text-align: center;
+            padding: 25px;
+            display: none;
+            animation: fadeIn 0.8s ease-in-out;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .result-container.show {
+            display: block;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4a6fa5;
+            margin: 15px 0;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-feedback {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            background-color: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            font-weight: bold;
+        }
+        
+        .result-feedback.excellent {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .result-feedback.good {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .result-feedback.average {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .result-feedback.poor {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes blink {
+            0%, 100% { background-color: #d4edda; }
+            50% { background-color: #a3d9b1; }
+        }
+        
+        .blink-animation {
+            animation: blink 0.5s ease-in-out 2;
+        }
+        
+        /* Счетчик верных ответов с первой попытки */
+        .correct-counter {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        /* Анимация звездочек */
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        
+        .star {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700;
+            animation: starFloat 4s linear infinite;
+        }
+        
+        .star:nth-child(2n) {
+            background-color: #FF6347;
+            box-shadow: 0 0 10px #FF6347, 0 0 20px #FF6347;
+            animation-duration: 5s;
+        }
+        
+        .star:nth-child(3n) {
+            background-color: #9370DB;
+            box-shadow: 0 0 10px #9370DB, 0 0 20px #9370DB;
+            animation-duration: 6s;
+        }
+        
+        .star:nth-child(4n) {
+            background-color: #00CED1;
+            box-shadow: 0 0 10px #00CED1, 0 0 20px #00CED1;
+            animation-duration: 4.5s;
+        }
+        
+        .star:nth-child(5n) {
+            background-color: #32CD32;
+            box-shadow: 0 0 10px #32CD32, 0 0 20px #32CD32;
+            animation-duration: 5.5s;
+        }
+        
+        @keyframes starFloat {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx, 100px), var(--ty, 100px)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Адаптивность */
+        /* Планшеты (1024px и ниже) */
+        @media (max-width: 1024px) {
+            .quiz-container {
+                padding: 20px;
+            }
+            
+            .quiz-title {
+                font-size: 1.6rem;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .option {
+                padding: 12px 14px;
+                font-size: 1rem;
+            }
+            
+            .explanation-text {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Большинство мобильных устройств (768px и ниже) */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .quiz-container {
+                padding: 18px;
+                border-radius: 16px;
+            }
+            
+            .quiz-title {
+                font-size: 1.5rem;
+            }
+            
+            .quiz-subtitle {
+                font-size: 1rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+                padding: 8px;
+            }
+            
+            .option {
+                padding: 10px 12px;
+                font-size: 0.95rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            
+            .result-score {
+                font-size: 2.5rem;
+            }
+            
+            .result-feedback {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+            
+            .explanation-title {
+                font-size: 1.3rem;
+            }
+            
+            .explanation-text {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Небольшие мобильные устройства (480px и ниже) */
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 15px;
+                border-radius: 14px;
+            }
+            
+            .quiz-title {
+                font-size: 1.4rem;
+            }
+            
+            .quiz-subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .quiz-info {
+                flex-direction: column;
+                gap: 6px;
+                text-align: center;
+                padding: 8px 12px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                padding: 8px 10px;
+                font-size: 0.9rem;
+            }
+            
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                line-height: 28px;
+                margin-right: 8px;
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.95rem;
+                width: 100%;
+            }
+            
+            .result-title {
+                font-size: 1.6rem;
+            }
+            
+            .result-score {
+                font-size: 2.2rem;
+            }
+            
+            .result-feedback {
+                font-size: 1.3rem;
+                padding: 12px;
+            }
+            
+            .explanation {
+                padding: 12px;
+            }
+            
+            .explanation-title {
+                font-size: 1.2rem;
+            }
+            
+            .explanation-text {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Очень маленькие экраны (360px и ниже) */
+        @media (max-width: 360px) {
+            .quiz-title {
+                font-size: 1.3rem;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            .option {
+                padding: 7px 9px;
+                font-size: 0.85rem;
+            }
+            
+            .option-letter {
+                width: 24px;
+                height: 24px;
+                line-height: 24px;
+                font-size: 0.8rem;
+            }
+            
+            .result-feedback {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* Высокие экраны планшетов */
+        @media (min-height: 1000px) and (max-width: 1024px) {
+            .quiz-container {
+                max-height: 85vh;
+                overflow-y: auto;
+            }
+        }
+        
+        /* Горизонтальная ориентация на мобильных устройствах */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .quiz-container {
+                max-height: 90vh;
+                overflow-y: auto;
+                padding: 12px;
+            }
+            
+            .options-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+                padding: 6px;
+            }
+        }
+        
+        /* Поддержка темной темы */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            }
+            
+            .quiz-container {
+                background-color: #2c3e50;
+                color: #ecf0f1;
+            }
+            
+            .quiz-title, .question-text, .question-counter, .timer-label {
+                color: #ecf0f1;
+            }
+            
+            .question-text {
+                background-color: #34495e;
+                border-left-color: #4a6fa5;
+            }
+            
+            .option {
+                background-color: #34495e;
+                border-color: #4a6278;
+                color: #ecf0f1;
+            }
+            
+            .option:hover {
+                background-color: #3d566e;
+            }
+            
+            .timer-container {
+                background-color: #34495e;
+            }
+            
+            .timer-slider {
+                background-color: #28a745;
+            }
+            
+            .timer-slider.warning {
+                background-color: #d35400;
+            }
+            
+            .timer-slider.danger {
+                background-color: #c0392b;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Контейнер для звездочек -->
+    <div id="stars-container"></div>
+    
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1 class="quiz-title">Как Русь начиналась?</h1>
+            <h2 class="quiz-subtitle">Викторина для 2 класса</h2>
+        </div>
+        
+        <div class="quiz-info">
+            <div class="question-counter">Вопрос <span id="current-question">1</span> из <span id="total-questions">10</span></div>
+            <div class="correct-counter">Правильных: <span id="correct-counter">0</span></div>
+        </div>
+        
+        <div id="question-container" class="question-container">
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="timer-container">
+                <div class="timer-slider" id="timer-slider"></div>
+                <div class="timer-label" id="timer-label">15 сек</div>
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- Варианты ответов будут добавлены через JavaScript -->
+            </div>
+            
+            <div class="explanation" id="explanation">
+                <div class="explanation-title" id="explanation-title"></div>
+                <div id="explanation-text"></div>
+            </div>
+            
+            <div class="buttons-container">
+                <button class="btn btn-next" id="next-btn" disabled>Далее</button>
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">Викторина завершена!</h2>
+            <div class="result-score">Ваш результат: <span id="score">0</span> из 10</div>
+            <div class="result-feedback" id="result-feedback"></div>
+            <button class="btn btn-restart" id="restart-btn">Пройти викторину снова</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные викторины
+        const quizData = [
+            {
+                question: "История изучает?",
+                options: ["прошлое", "настоящее", "будущее"],
+                correct: 0,
+                explanation: "История изучает прошлое: события, жизнь людей и всё, что происходило раньше.",
+            },
+            {
+                question: "Настоящее – это…….",
+                options: ["то, что прошло", "то, что происходит", "то, что будет происходить"],
+                correct: 1,
+                explanation: "Настоящее – это то, что происходит сейчас, в данный момент.",
+            },
+            {
+                question: "Как называется профессия людей, которые ведут раскопки поселений?",
+                options: ["археологи", "физики", "биологи"],
+                correct: 0,
+                explanation: "Археологи занимаются раскопками древних поселений и находят предметы, которые рассказывают нам о прошлом.",
+            },
+            {
+                question: "Предки русских людей называли себя:",
+                options: ["россияне", "славяне", "марсиане", "инопланетяне"],
+                correct: 1,
+                explanation: "Предки русских людей называли себя славянами. От этого слова произошло название нашего народа.",
+            },
+            {
+                question: "Древние славяне жили:",
+                options: ["семьями", "в одиночку", "племенами"],
+                correct: 2,
+                explanation: "Древние славяне жили племенами - большими группами людей, которые помогали друг другу.",
+            },
+            {
+                question: "Кто у славян был во главе племени?",
+                options: ["вождь", "князь", "царь"],
+                correct: 0,
+                explanation: "Во главе славянского племени стоял вождь - самый уважаемый и опытный воин.",
+            },
+            {
+                question: "Какое место являлось наиболее удобным для поселения?",
+                options: ["в глубине леса", "у реки", "в поле"],
+                correct: 1,
+                explanation: "Славяне чаще всего селились у рек, потому что река давала воду, рыбу и была транспортным путём.",
+            },
+            {
+                question: "Из какого строительного материала в далёком прошлом строили города?",
+                options: ["камень", "дерево", "кирпич"],
+                correct: 1,
+                explanation: "Древние славяне строили города в основном из дерева, потому что его было много в лесах.",
+            },
+            {
+                question: "Раскопки поселений, находят древние вещи и предметы, которые помогают узнать о том, как в давние времена жили люди - это:",
+                options: ["историки", "археологи", "полицейские", "дети"],
+                correct: 1,
+                explanation: "Археологи проводят раскопки и находят древние вещи, которые помогают нам узнать о жизни людей в прошлом.",
+            },
+            {
+                question: "Поселения славян назывались:",
+                options: ["страна", "деревня", "город", "дворец"],
+                correct: 1,
+                explanation: "Славяне жили в деревнях - небольших поселениях, где дома стояли близко друг к другу.",
+            }
+        ];
+
+        // Звуковые эффекты (короткие тоны в base64)
+        // Звук аплодисментов при правильном ответе
+        const applauseSoundBase64 = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+        // Грустный звук при неправильном ответе
+        const wrongSoundBase64 = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+
+        // Элементы DOM
+        const questionContainer = document.getElementById('question-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const explanation = document.getElementById('explanation');
+        const explanationTitle = document.getElementById('explanation-title');
+        const explanationText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const timerSlider = document.getElementById('timer-slider');
+        const timerLabel = document.getElementById('timer-label');
+        const correctCounterElement = document.getElementById('correct-counter');
+        const scoreElement = document.getElementById('score');
+        const resultFeedback = document.getElementById('result-feedback');
+        const starsContainer = document.getElementById('stars-container');
+
+        // Переменные викторины
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+        let timerInterval;
+        let answerSelected = false;
+        let correctFirstAttempt = 0; // Счетчик правильных ответов с первой попытки
+        let firstAttemptOnThisQuestion = true; // Флаг первой попытки на текущем вопросе
+
+        // Инициализация викторины
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctFirstAttempt = 0;
+            answerSelected = false;
+            firstAttemptOnThisQuestion = true;
+            
+            // Остановить анимацию звезд
+            stopStarsAnimation();
+            
+            // Показать контейнер вопроса, скрыть результат
+            questionContainer.style.display = 'block';
+            resultContainer.classList.remove('show');
+            
+            // Обновить счетчик вопросов
+            totalQuestionsElement.textContent = quizData.length;
+            
+            // Обновить счетчик правильных ответов
+            correctCounterElement.textContent = '0';
+            
+            // Загрузить первый вопрос
+            loadQuestion();
+        }
+
+        // Загрузка вопроса
+        function loadQuestion() {
+            answerSelected = false;
+            firstAttemptOnThisQuestion = true;
+            const question = quizData[currentQuestionIndex];
+            
+            // Обновить текст вопроса
+            questionText.textContent = question.question;
+            
+            // Обновить счетчик вопросов
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            
+            // Сбросить таймер
+            resetTimer();
+            
+            // Очистить контейнер вариантов
+            optionsContainer.innerHTML = '';
+            
+            // Создать варианты ответов
+            const letters = ['А', 'Б', 'В', 'Г'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <span class="option-letter">${letters[index]}</span>
+                    <span class="option-text">${option}</span>
+                `;
+                
+                // Обработчик выбора ответа
+                optionElement.addEventListener('click', () => selectOption(optionElement, index));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Скрыть пояснение
+            explanation.classList.remove('show');
+            
+            // Отключить кнопку "Далее"
+            nextBtn.disabled = true;
+            
+            // Запустить таймер
+            startTimer();
+        }
+
+        // Таймер
+        function startTimer() {
+            timeLeft = 15;
+            updateTimerDisplay();
+            
+            // Сбросить стили таймера
+            timerSlider.className = 'timer-slider';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                // Изменение цвета при малом времени
+                if (timeLeft <= 5) {
+                    timerSlider.classList.add('danger');
+                } else if (timeLeft <= 8) {
+                    timerSlider.classList.add('warning');
+                }
+                
+                // Автоматический переход при истечении времени
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!answerSelected) {
+                        // Автоматически выбираем первый вариант как неправильный
+                        const options = document.querySelectorAll('.option');
+                        if (options.length > 0) {
+                            selectOption(options[0], 0);
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const percentage = (timeLeft / 15) * 100;
+            timerSlider.style.width = `${percentage}%`;
+            timerLabel.textContent = `${timeLeft} сек`;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerSlider.className = 'timer-slider';
+        }
+
+        // Выбор варианта ответа
+        function selectOption(optionElement, selectedIndex) {
+            if (answerSelected) return;
+            
+            answerSelected = true;
+            clearInterval(timerInterval);
+            
+            const question = quizData[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            // Пометить выбранный вариант
+            optionElement.classList.add('selected');
+            
+            // Проверить ответ
+            if (selectedIndex === question.correct) {
+                // Правильный ответ
+                optionElement.classList.add('correct');
+                score++;
+                
+                // Если это первая попытка на этом вопросе, увеличиваем счетчик
+                if (firstAttemptOnThisQuestion) {
+                    correctFirstAttempt++;
+                    correctCounterElement.textContent = correctFirstAttempt;
+                }
+                
+                // Воспроизвести звук аплодисментов
+                playSound('applause');
+                
+                // Показать пояснение без заголовка
+                explanationTitle.textContent = ""; // Убираем заголовок
+                explanationText.textContent = question.explanation;
+                explanation.classList.add('show');
+                
+                // Анимация мигания
+                optionElement.classList.add('blink-animation');
+            } else {
+                // Неправильный ответ
+                optionElement.classList.add('incorrect');
+                
+                // Подсветить правильный ответ
+                options[question.correct].classList.add('correct');
+                
+                // Это уже не первая попытка
+                firstAttemptOnThisQuestion = false;
+                
+                // Воспроизвести звук
+                playSound('wrong');
+                
+                // Показать пояснение с заголовком "Неправильно!"
+                explanationTitle.textContent = "Неправильно!";
+                explanationText.textContent = question.explanation;
+                explanation.classList.add('show');
+            }
+            
+            // Активировать кнопку "Далее"
+            nextBtn.disabled = false;
+        }
+
+        // Воспроизведение звука
+        function playSound(type) {
+            try {
+                const audio = new Audio(type === 'applause' ? applauseSoundBase64 : wrongSoundBase64);
+                audio.volume = 0.3;
+                audio.play();
+            } catch (error) {
+                console.log("Не удалось воспроизвести звук:", error);
+            }
+        }
+
+        // Анимация звездочек
+        function createStarsAnimation() {
+            starsContainer.style.display = 'block';
+            starsContainer.innerHTML = '';
+            
+            // Создаем 50 звездочек
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Случайные начальные позиции
+                const startX = Math.random() * 100;
+                const startY = Math.random() * 100;
+                
+                // Случайное направление движения
+                const tx = (Math.random() - 0.5) * 300;
+                const ty = (Math.random() - 0.5) * 300;
+                
+                star.style.left = `${startX}%`;
+                star.style.top = `${startY}%`;
+                star.style.setProperty('--tx', `${tx}px`);
+                star.style.setProperty('--ty', `${ty}px`);
+                
+                // Случайная задержка анимации
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        function stopStarsAnimation() {
+            starsContainer.style.display = 'none';
+            starsContainer.innerHTML = '';
+        }
+
+        // Показать результаты
+        function showResults() {
+            questionContainer.style.display = 'none';
+            resultContainer.classList.add('show');
+            
+            // Обновить счет
+            scoreElement.textContent = score;
+            
+            // Определить обратную связь
+            let feedbackText = '';
+            let feedbackClass = '';
+            
+            if (score === 10) {
+                feedbackText = "Отлично!";
+                feedbackClass = "excellent";
+            } else if (score >= 7) {
+                feedbackText = "Хорошо!";
+                feedbackClass = "good";
+            } else if (score >= 5) {
+                feedbackText = "Надо подучить!";
+                feedbackClass = "average";
+            } else {
+                feedbackText = "Не ленись, выучи!";
+                feedbackClass = "poor";
+            }
+            
+            resultFeedback.textContent = feedbackText;
+            resultFeedback.className = `result-feedback ${feedbackClass}`;
+            
+            // Запустить анимацию звездочек
+            createStarsAnimation();
+        }
+
+        // Обработчики событий
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', initQuiz);
+
+        // Инициализация при загрузке DOM
+        window.addEventListener('DOMContentLoaded', () => {
+            initQuiz();
+        });
+
+        // Обеспечение корректного отображения на разных устройствах
+        window.addEventListener('resize', () => {
+            // При изменении размера окна перезапускаем анимацию звезд
+            if (resultContainer.classList.contains('show')) {
+                createStarsAnimation();
+            }
+        });
+    </script>
+</body>
+</html>
